@@ -1,0 +1,10 @@
+# 示例可独立复制，私有配置与本机数据库不能入库。
+/.env
+/.local/
+/.venv/
+/dist/
+/.coverage
+/coverage.json
+/.pytest_cache/
+/.ruff_cache/
+__pycache__/

@@ -2,7 +2,7 @@
 
 个人开发规范与项目初始化模板。从 DataOcean 的工程实践中提炼通用约定，供新项目直接复用。业务规则、技术选型和运行环境由各项目自己维护。
 
-需要可运行的参考实现时，从[仓库管理示例](examples/warehouse/README.md)进入。示例包含 Java 公共返回与异常、Mapper XML、React 管理列表与表单，以及可选的 Python 只读检查。仅复用规范时无需复制示例工程。
+可运行示例包括[仓库管理](examples/warehouse/README.md)和 [FastAPI 库存汇总服务](examples/python-service/README.md)。前者覆盖 Java、Mapper XML、React 管理列表与表单，后者演示独立的 Python API、配置、异常、日志与持久任务。两套示例可以分别运行。
 
 ## 一条命令接入项目
 
@@ -28,7 +28,7 @@ node E:/projects/dev-standards/dev-standards.mjs init . --stack frontend,java
 | `.dev-standards/configs/` | 只放所选技术栈的参考配置。按[配置说明](configs/README.md)合并到工程，保留更严格的检查。不会自动修改构建清单或安装依赖 |
 | `.dev-standards/manifest.json` | 保存选中的技术栈、模板内容版本和逐文件 SHA-256 基线。随项目提交，供其他机器继续升级 |
 
-根 README、业务代码、已有项目配置和 Git 历史由目标项目维护。命令不执行 Git 初始化、提交、推送或项目脚本，也不复制仓库管理示例。重复运行 init 不会强制重装。
+根 README、业务代码、已有项目配置和 Git 历史由目标项目维护。命令不执行 Git 初始化、提交、推送或项目脚本，也不复制 examples 下的工程。重复运行 init 不会强制重装。
 
 ## 升级已有项目
 
@@ -75,7 +75,7 @@ pwsh -File configs/check-project.ps1 -Project examples/warehouse/frontend -Phase
 pwsh -File configs/check-project.ps1 -Project examples/warehouse/frontend -Phase After
 ```
 
-Java 和 Python 分别将工程目录换为 `examples/warehouse/backend` 和 `examples/warehouse/probe`。每个工程独立检查行覆盖率至少 90%。接入新项目后，将脚本路径换成 `tools/check-project.ps1`。检查按命令执行，不会修改本机 Git hooks 或自动提交。
+Java 工程使用 `examples/warehouse/backend`，Python 服务使用 `examples/python-service`，只读检查使用 `examples/warehouse/probe`。每个工程独立检查行覆盖率至少 90%。接入新项目后，将脚本路径换成 `tools/check-project.ps1`。检查按命令执行，不会修改本机 Git hooks 或自动提交。
 
 ## 哪些文件随项目提交
 
@@ -88,6 +88,7 @@ Java 和 Python 分别将工程目录换为 `examples/warehouse/backend` 和 `ex
 | 适用范围 | 先看哪里 |
 | --- | --- |
 | 所有项目 | [协作入口](AGENTS.md)、[项目概况](docs/项目概况.md)、[渐进式文档导航](docs/README.md)、[工程规范与最佳实践](docs/engineering/代码风格与项目组织规范.md) |
+| 性能与安全 | [性能开发规范](docs/engineering/性能开发规范.md)、[安全开发规范](docs/engineering/安全开发规范.md) |
 | 与其他系统交换数据 | [接口与事件契约](docs/architecture/接口与事件契约.md)，包括 Result、错误码、分页、幂等和 SSE |
 | 按业务需要选用 | [权限与审批](docs/architecture/权限与审批.md)、[统计与下钻](docs/architecture/统计与下钻.md)、[文件与附件](docs/architecture/文件与附件.md) |
 | 前端 | [设计与开发](docs/frontend/设计与开发.md)、[交互与验收](docs/frontend/交互与验收.md)、[桌面后台尺度](docs/frontend/界面规范.md) |
