@@ -1,0 +1,25 @@
+# 将各节合并到目标工程，已有依赖沿用兼容版本。
+[dependency-groups]
+dev = [
+    "coverage[toml]>=7.8,<8",
+    "pytest>=9,<10",
+    "ruff>=0.14,<1",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# 基础错误、未使用变量、导入顺序、现代语法和常见缺陷。
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.coverage.run]
+# 统计所有生产模块，包括测试没有导入的文件。测试放在独立的 tests 目录。
+source = ["src"]
+branch = false
+
+[tool.coverage.report]
+include_namespace_packages = true
+show_missing = true
+precision = 8
+fail_under = 90
