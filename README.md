@@ -6,16 +6,42 @@
 
 1. 把 [AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) 和 [docs/](docs/README.md) 复制到项目根目录。保留目标项目的 README 和 Git 历史。遇到同名文件，先比较再合并，保留原有项目约束。
 2. 先填 [项目概况](docs/项目概况.md)。项目刚创建时写清目标和已定范围即可。已有代码时补上真实路径、启动与验证方式。
-3. 在 [文档导航](docs/README.md) 中移除明确不适用的技术栈条目和对应的模板文件。技术栈未定时可以保留，按任务选读。
+3. 按下表选择要保留的专题。裁剪时同步更新文档导航、AGENTS.md、项目概况和保留文档中的引用。技术栈未定时可以保留，按任务选读。
 4. 从两个入口分别走到项目概况和本次任务所需的规则。核对相对链接、工作目录和命令，确保在新仓库里能独立使用。
 
 使用整个仓库作为起点时，将这份 README 换成新项目介绍。后续改进通用规则时，按需合并到已有项目，保留各自的项目概况和业务文档。
+
+## 按项目选择
+
+| 适用范围 | 先看哪里 |
+| --- | --- |
+| 所有项目 | [协作入口](AGENTS.md)、[项目概况](docs/项目概况.md)、[渐进式文档导航](docs/README.md)、[工程规范与最佳实践](docs/engineering/代码风格与项目组织规范.md) |
+| 与其他系统交换数据 | [接口与事件契约](docs/architecture/接口与事件契约.md)，包括 Result、错误码、分页、幂等和 SSE |
+| 前端 | [设计与开发](docs/frontend/设计与开发.md)、[交互与验收](docs/frontend/交互与验收.md)、[桌面后台尺度](docs/frontend/界面规范.md) |
+| Java | [代码与对象复用](docs/backend/Java编码规范.md)、[Spring 公共能力](docs/backend/Spring公共能力.md)、[持久化与分页](docs/backend/持久化与分页.md) |
+| Python | [服务与任务](docs/backend/Python编码规范.md)、[模型适配与工作流](docs/backend/模型适配与工作流.md) |
+
+例如纯前端项目仍应保留所消费的接口契约，可移除 Java 与 Python 专题。普通 Python 服务可单独移除模型专题及其入口。示例中的类名、控件和数值是可复用的项目约定，实际实现先查目标工程，不预建整套框架。
 
 ## 交给 Codex 或 Claude Code 初始化
 
 复制模板后，在目标项目中发送下面这段话。
 
-> 按 AGENTS.md 和 docs/README.md 初始化本项目的开发规范。先检查目录、依赖清单、已有文档和脚本，把能核实的项目事实填进 docs/项目概况.md。保留已有约束，合并重复内容，只移除明确不适用的模板条目和对应模板文件。未确定的选择列为待确认，不生成业务代码或空目录。检查两个入口的链接和可运行的验证命令，告诉我改了什么、验证了什么，还有哪些信息需要我决定。
+> 按 AGENTS.md 和 docs/README.md 初始化本项目的开发规范。先检查目录、依赖清单、已有文档和脚本，把能核实的项目事实填进 docs/项目概况.md。保留已有约束，合并重复内容，只移除明确不适用的模板条目和对应模板文件。未确定的选择列为待确认，不生成业务代码或空目录。同步修正所有保留文件里的引用，从两个入口检查能否找到适用的规则，核对可运行的验证命令，告诉我改了什么、验证了什么，还有哪些信息需要我决定。
+
+## 规范从哪里来
+
+当前模板参照 DataOcean 的 `e1bc7754`。以下均为参考仓库内的相对路径，便于后续对照。新项目使用模板时不依赖该仓库。
+
+| 主题 | 参考文档 | 核对的实现或配置 |
+| --- | --- | --- |
+| 协作、工程与渐进式文档 | `AGENTS.md`、`CLAUDE.md`、`docs/README.md`、`docs/engineering/` | `frontend/package.json`、`backend/pom.xml`、`python-service/pyproject.toml` 与 `uv.lock` |
+| 视觉、控件与交互 | `docs/frontend/` 下的 README、设计约定、界面规范、交互规则、验收 | `frontend/src/shared/` 下的 RecordTable、useAppliedFilters、api、formErrors |
+| Java 公共能力与分页 | `docs/backend/编码规范.md`、数据模型设计、运行与验收 | `common/` 下的 Result、ErrorCode、异常体系、PageQuery、PageVO、TextSearch、UserContext，以及 MybatisConfig、ApiErrorWriter |
+| 跨端行为 | `docs/architecture/` 下的接口与事件契约、认证与身份上下文、调用与任务协议、安全执行与审计 | AccountController、GlobalExceptionHandler 与前端 api 的请求响应路径 |
+| Python 与模型 | `docs/backend/Python编码规范.md`、存储与会话状态、知识版本与索引一致性 | `python-service/src/dataocean_ai/` 下的 adapters、query/journal 与相关图入口 |
+
+保留跨项目可复用的行为、取舍与验收方法。具体角色、业务审批条件、部署地址、凭据、固定版本和历史验收结果留在来源项目。新项目遇到类似场景，先找其自身的权威依据。
 
 ## 维护模板
 
