@@ -4,13 +4,19 @@
 
 ## 带到新项目
 
-1. 把 [AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) 和 [docs/](docs/README.md) 复制到项目根目录。保留目标项目的 README 和 Git 历史。遇到同名文件，先比较再合并，保留原有项目约束。
+1. 把 [.gitignore](.gitignore)、[AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) 和 [docs/](docs/README.md) 复制到项目根目录。保留目标项目的 README 和 Git 历史。遇到同名文件，先比较再合并，保留原有项目约束。
 2. 先填 [项目概况](docs/项目概况.md)。项目刚创建时写清目标和已定范围即可。已有代码时补上真实路径、启动与验证方式。
 3. 按下表选择要保留的专题。裁剪时同步更新文档导航、AGENTS.md、项目概况和保留文档中的引用。技术栈未定时可以保留，按任务选读。
 4. 从两个入口分别走到项目概况和本次任务所需的规则。核对相对链接、工作目录和命令，确保在新仓库里能独立使用。
 5. 按[自动检查配置](configs/README.md)将适用的配置合并到各工程，执行正反例检查。每个有生产代码的工程行覆盖率至少 90%。
 
 使用整个仓库作为起点时，将这份 README 换成新项目介绍。后续改进通用规则时，按需合并到已有项目，保留各自的项目概况和业务文档。
+
+## 哪些文件随项目提交
+
+根目录的 [.gitignore](.gitignore) 同时供模板仓库和新项目使用。按实际目录合并对应技术栈的规则。本机资料放在 `.local/`，临时检查结果放在 `output/`。保留依赖锁文件、Maven Wrapper、共享配置、脱敏示例和正式文档。需要随项目提交的环境配置按具体路径单独放行。
+
+合并后用 `git status --short --untracked-files=all` 检查新增文件，用 `git check-ignore -v --no-index -- 文件路径` 定位具体规则。已跟踪的文件需单独核对。[Git 忽略规则](https://git-scm.com/docs/gitignore)
 
 ## 按项目选择
 

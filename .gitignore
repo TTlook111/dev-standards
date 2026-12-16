@@ -1,0 +1,70 @@
+# 系统、编辑器和个人工作区
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*
+.idea/
+*.iml
+**/.vscode/*
+!**/.vscode/extensions.json
+.claude/settings.local.json
+
+# 本机配置和运行记录。示例文件仅使用可公开的值。
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.template
+!.env.*.template
+application-local.yml
+application-local.yaml
+application-local.properties
+/.local/
+*.log
+*.pid
+
+# 前端依赖、工具缓存和编译产物
+node_modules/
+.npm-cache/
+.vite/
+.vitest-cache/
+.eslintcache
+*.tsbuildinfo
+dist/
+dist-ssr/
+
+# Java 编译缓存和构建产物，保留 Maven Wrapper
+.m2/
+*.class
+target/
+hs_err_pid*
+
+# Python 虚拟环境、工具缓存和分发产物
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tox/
+.nox/
+*.egg-info/
+build/
+
+# 覆盖率、浏览器测试和本机验收产物
+.coverage
+.coverage.*
+coverage/
+coverage.json
+coverage.xml
+htmlcov/
+playwright-report/
+test-results/
+/output/
+
+# 保留源码中与常见输出目录同名的包
+!**/src/**/build/
+!**/src/**/dist/
+!**/src/**/target/
+!**/src/**/coverage/
