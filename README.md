@@ -17,6 +17,7 @@
 | --- | --- |
 | 所有项目 | [协作入口](AGENTS.md)、[项目概况](docs/项目概况.md)、[渐进式文档导航](docs/README.md)、[工程规范与最佳实践](docs/engineering/代码风格与项目组织规范.md) |
 | 与其他系统交换数据 | [接口与事件契约](docs/architecture/接口与事件契约.md)，包括 Result、错误码、分页、幂等和 SSE |
+| 按业务需要选用 | [权限与审批](docs/architecture/权限与审批.md)、[统计与下钻](docs/architecture/统计与下钻.md)、[文件与附件](docs/architecture/文件与附件.md) |
 | 前端 | [设计与开发](docs/frontend/设计与开发.md)、[交互与验收](docs/frontend/交互与验收.md)、[桌面后台尺度](docs/frontend/界面规范.md) |
 | Java | [代码与对象复用](docs/backend/Java编码规范.md)、[Spring 公共能力](docs/backend/Spring公共能力.md)、[持久化与分页](docs/backend/持久化与分页.md) |
 | Python | [服务与任务](docs/backend/Python编码规范.md)、[模型适配与工作流](docs/backend/模型适配与工作流.md) |
@@ -40,6 +41,10 @@
 | Java 公共能力与分页 | `docs/backend/编码规范.md`、数据模型设计、运行与验收 | `common/` 下的 Result、ErrorCode、异常体系、PageQuery、PageVO、TextSearch、UserContext，以及 MybatisConfig、ApiErrorWriter |
 | 跨端行为 | `docs/architecture/` 下的接口与事件契约、认证与身份上下文、调用与任务协议、安全执行与审计 | AccountController、GlobalExceptionHandler 与前端 api 的请求响应路径 |
 | Python 与模型 | `docs/backend/Python编码规范.md`、存储与会话状态、知识版本与索引一致性 | `python-service/src/dataocean_ai/` 下的 adapters、query/journal 与相关图入口 |
+| 表单、导航和契约回归 | `docs/frontend/pages/` 下的人员、资料、知识和反馈专题 | IntegerField、optionPages、CellTooltip、workspaceParent、AccountPage.test.tsx、IdentityContractTest、ReviewBoundaryTest |
+| 角色、审批和统计 | `docs/backend/` 下的 iam、access、各模块运营统计和 `docs/frontend/pages/dashboard.md` | MethodPermissionConfiguration、OverviewRefresh 和权限相关测试 |
+| 附件与版本 | `docs/backend/datasource/接口.md` 的企业业务说明部分 | BusinessNoteServiceImpl、NoteAttachmentCleanup |
+| 工程约束与资源复用 | `tools/acceptance/README.md`、`backend/lombok.config` 和前端 ESLint 配置 | QueryCorpus、test_query_journal.py、test_model_connection.py |
 
 保留跨项目可复用的行为、取舍与验收方法。具体角色、业务审批条件、部署地址、凭据、固定版本和历史验收结果留在来源项目。新项目遇到类似场景，先找其自身的权威依据。
 
