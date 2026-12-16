@@ -4,7 +4,6 @@ import { afterEach, expect, it, vi } from 'vitest';
 import WarehousePage from '../src/modules/warehouse/WarehousePage';
 import { api, ApiError } from '../src/shared/api';
 import { showFormError } from '../src/shared/form';
-import { CellTooltip } from '../src/shared/CellTooltip';
 import type { FormInstance } from 'antd';
 
 // 固定一个有版本的仓库，验证读写路径使用原编号。
@@ -134,65 +133,84 @@ it('区分提交结果未知和可定位的字段错误', async () => {
 });
 
 /**
- * 同一内容从完整到截断再恢复，验证焦点、全文和旧浮层清理。
+ * 宽度通知按实际观察节点派发，避免依赖组件挂载顺序。
  */
-it('只允许真实溢出的文本显示全文', async () => {
-  const callbacks: ResizeObserverCallback[] = [];
-  // 只控制当前测试的观察通知，真实文字尺寸由浏览器复验。
+function observeLayout() {
+  const observers = new Map<Element, Set<ResizeObserverCallback>>();
   vi.stubGlobal(
     'ResizeObserver',
     class extends ResizeObserver {
       /**
-       * 收集组件注册的尺寸监听。
-       */
-      constructor(callback: ResizeObserverCallback) {
-        super(callback);
-        callbacks.push(callback);
-      }
-    },
-  );
-  const text = '跨境电商进口商品备货与大件退换货周转中心';
-  render(
-    <ConfigProvider theme={{ token: { motion: false } }}>
-      <CellTooltip text={text} />
-    </ConfigProvider>,
-  );
-  const cell = screen.getByText(text);
-  expect(cell.tabIndex).toBe(-1);
-  Object.defineProperty(cell, 'scrollWidth', { value: 280 });
-  Object.defineProperty(cell, 'clientWidth', { value: 160, configurable: true });
-  act(() => callbacks[0]([], {} as ResizeObserver));
-  expect(cell.tabIndex).toBe(0);
-  fireEvent.focus(cell);
-  await waitFor(() => expect(screen.getAllByText(text)).toHaveLength(2));
-  Object.defineProperty(cell, 'clientWidth', { value: 320 });
-  act(() => callbacks[0]([], {} as ResizeObserver));
-  expect(cell.tabIndex).toBe(-1);
-  await waitFor(() => expect(screen.getAllByText(text)).toHaveLength(1));
-});
-
-/**
- * 不依赖浏览器的字体测量，核对宽屏余量不会全部落到名称列。
- */
-it('三列按预算伸缩，操作列保持实际宽度', async () => {
-  let resize: ResizeObserverCallback;
-  vi.stubGlobal(
-    'ResizeObserver',
-    class extends ResizeObserver {
-      /**
-       * 保存当前观察器的回调，仅对结果面板派发模拟宽度。
+       * 保存当前观察器的尺寸回调。
        */
       constructor(private readonly notify: ResizeObserverCallback) {
         super(notify);
       }
       /**
-       * 只替换表格外框的观测，不干扰工具提示。
+       * 关联表格外框或单元格本身。
        */
       observe(element: Element) {
-        if (element.classList.contains('records')) resize = this.notify;
+        // 提示框定位与文本测量可以同时观察同一个节点。
+        const callbacks = observers.get(element) ?? new Set<ResizeObserverCallback>();
+        callbacks.add(this.notify);
+        observers.set(element, callbacks);
+      }
+      /**
+       * 关闭浮层后解除其观察，不影响同一单元格的其他监听。
+       */
+      disconnect() {
+        observers.forEach((callbacks) => callbacks.delete(this.notify));
       }
     },
   );
+  /**
+   * 组件未接入时直接报告具体列，不能让独立组件测试掩盖页面遗漏。
+   */
+  return (element: Element, width: number) => {
+    const callbacks = observers.get(element);
+    if (!callbacks?.size) throw new Error(`未监听实际展示节点的宽度：${element.textContent}`);
+    Object.defineProperty(element, 'clientWidth', { value: width, configurable: true });
+    const entry = { target: element, contentRect: { width } } as ResizeObserverEntry;
+    act(() => callbacks.forEach((notify) => notify([entry], {} as ResizeObserver)));
+  };
+}
+
+/**
+ * 从完整页面验证两列，覆盖短文本、鼠标悬停、键盘聚焦与宽度恢复。
+ */
+it('只允许真实溢出的名称和编码显示全文', async () => {
+  const resize = observeLayout();
+  request.mockImplementation(() => reply(page));
+  openPage();
+  await screen.findByText(row.name);
+
+  for (const text of [row.name, row.code]) {
+    // 先让文本完整显示，再模拟窗口缩窄。
+    const cell = screen.getByText(text);
+    Object.defineProperty(cell, 'scrollWidth', { value: 180 });
+    resize(cell, 240);
+    expect(cell.tabIndex).toBe(-1);
+    resize(cell, 120);
+    expect(cell.tabIndex).toBe(0);
+    fireEvent.mouseOver(cell);
+    expect((await screen.findByRole('tooltip')).textContent).toBe(text);
+    fireEvent.mouseLeave(cell);
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+
+    // 键盘可独立触发。宽度恢复时旧浮层与多余停靠点一起移除。
+    fireEvent.focus(cell);
+    expect((await screen.findByRole('tooltip')).textContent).toBe(text);
+    resize(cell, 240);
+    expect(cell.tabIndex).toBe(-1);
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+  }
+}, 15000);
+
+/**
+ * 不依赖浏览器的字体测量，核对宽屏余量不会全部落到名称列。
+ */
+it('三列按预算伸缩，操作列保持实际宽度', async () => {
+  const resize = observeLayout();
   request.mockImplementation(() => reply(page));
   openPage();
   await screen.findByText('东区仓');
@@ -200,7 +218,7 @@ it('三列按预算伸缩，操作列保持实际宽度', async () => {
    * 同时检查宽屏与横向滚动时表头和表体使用的实际列定义。
    */
   function widths(width: number) {
-    act(() => resize([{ contentRect: { width } } as ResizeObserverEntry], {} as ResizeObserver));
+    resize(document.querySelector('.records')!, width);
     return Array.from(
       document.querySelectorAll<HTMLTableColElement>('table col'),
       (col) => col.style.width,

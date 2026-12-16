@@ -3,17 +3,26 @@ package com.example.warehouse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+
+import com.example.warehouse.module.warehouse.mapper.WarehouseMapper;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
+import org.apache.ibatis.session.SqlSessionFactory;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -24,6 +33,40 @@ import tools.jackson.databind.json.JsonMapper;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("dev")
 class WarehouseTest {
+    /**
+     * 保留真实 Mapper 和数据库，只观察列表请求经过的查询方法。
+     */
+    @MockitoSpyBean
+    private WarehouseMapper warehouseMapper;
+
+    /**
+     * 开发配置与建库脚本随示例交付。本机模板只在源码中提供。
+     */
+    @Test
+    void developmentResources() {
+        Path resources = Path.of("src/main/resources");
+        assertTrue(Files.isRegularFile(resources.resolve("application-local.example.yml")));
+        assertTrue(Files.isRegularFile(resources.resolve("application-dev.yml")));
+        assertTrue(Files.isRegularFile(resources.resolve("sql/schema.sql")));
+        assertTrue(Files.isRegularFile(resources.resolve("sql/data.sql")));
+        assertFalse(Files.exists(Path.of("target/classes/application-local.example.yml")));
+    }
+
+    /**
+     * 校验运行中的映射来源，防止把列表 SQL 移回业务层后接口测试仍然通过。
+     */
+    @Test
+    void listUsesModuleXml(@Autowired SqlSessionFactory sessions) throws IOException, InterruptedException {
+        // XML 即便仍在类路径上，业务层绕开对应方法也应被发现。
+        send("GET", "?keyword=WH-112", "", 200, 200);
+        verify(warehouseMapper).selectWarehouses(any(), any());
+
+        String statement = WarehouseMapper.class.getName() + ".selectWarehouses";
+        String resource =
+                sessions.getConfiguration().getMappedStatement(statement).getResource();
+        assertTrue(resource.replace('\\', '/').contains("/mapper/warehouse/WarehouseMapper.xml"), resource);
+    }
+
     /**
      * 容器随机端口，不访问开发服务。
      */

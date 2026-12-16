@@ -9,7 +9,22 @@
 | React + TypeScript | [ESLint](frontend/eslint.config.mjs)、[Prettier](frontend/.prettierrc.json) 放前端根目录，[脚本与依赖片段](frontend/package.fragment.json) 并入 package.json 的 scripts 和 devDependencies | Hook 依赖、共享层反向导入、未使用变量、排版、Vitest 行覆盖率 |
 | Java + Maven | [插件片段](java/plugins.xml) 内的 plugin 并入 pom.xml 的 build/plugins。仅在生成构造器需复制限定符时选用 [lombok.config](java/lombok.config) | Spotless 排版与导入、限定符保留、Surefire 测试、JaCoCo 行覆盖率 |
 | Python | 将 [TOML 片段](python/pyproject.fragment.toml) 合并到 pyproject.toml，已有 dev 组只补缺失依赖 | Ruff 静态与格式检查、pytest 测试、coverage.py 行覆盖率 |
-| 提交验收 | 将 [check-coverage.ps1](check-coverage.ps1) 放到目标仓库 tools 目录 | 读取本轮报告，按整数行数核验 90%，拒绝缺失、空白或无效计数 |
+| 开发前与提交前 | 将 [check-project.ps1](check-project.ps1) 和 [check-coverage.ps1](check-coverage.ps1) 一起放到目标仓库 tools 目录 | 按工程清单选择检查，遇错停止，按本轮报告的整数行数核验 90% |
+
+## 两个检查时点
+
+从目标仓库根目录运行。每次指定一个可信工程，替换为实际目录。下面以采用本模板的 Maven 后端为例。
+
+```powershell
+pwsh -File tools/check-project.ps1 -Project backend -Phase Before
+pwsh -File tools/check-project.ps1 -Project backend -Phase After
+```
+
+- **Before** 只读识别工程。前端核对并展示已有 check 命令，Java 检查资源位置及 Mapper XML 与同名接口的对应关系，Python 核对 uv.lock。根据[任务检查表](../docs/engineering/开发与交付检查.md)选定适用反例。预检不会运行测试。
+- **After** 执行下文的完整检查，前端需先按锁文件安装依赖。任何原生命令失败立即停止。Java 额外核对构建类路径不含本机配置或模板。检查报告必须在本轮开始后写入。脚本不能证明被测目录完整或替代真实浏览器验收。
+- **接入范围** 适用于每个目录仅有一个受支持清单、使用下列命令和默认报告路径的工程。多模块项目逐个指定生产模块。其他布局、已存在的工作流和更严格的门槛按项目实际情况接入。不要为通过检查补空文件。
+
+Java 资源检查针对 `src/main/resources` 根目录 SQL 和 `*Mapper.xml` 文件，保留迁移工具目录。它不从 Java 方法名猜测是否应有 XML。使用专用 XML 的业务方法需要在真实框架测试中断言映射来源，示例见 [WarehouseTest](../examples/warehouse/backend/src/test/java/com/example/warehouse/WarehouseTest.java)。前端从实际页面测试列宽、长文本及焦点，示例见[仓库页面测试](../examples/warehouse/frontend/tests/warehouse.test.tsx)。
 
 以下示例按各端位于仓库一级子目录、检查脚本位于仓库根目录下的 tools 编写。单工程按实际路径调整。每条命令失败时停止并返回失败状态，不能用下一条成功命令掩盖失败。原生门槛用于日常反馈，提交验收还应核实本轮确实生成了报告。没有 PowerShell 7 的 CI 可用现有报告检查能力执行相同的整数判定。
 

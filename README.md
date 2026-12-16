@@ -10,9 +10,20 @@
 2. 先填 [项目概况](docs/项目概况.md)。项目刚创建时写清目标和已定范围即可。已有代码时补上真实路径、启动与验证方式。
 3. 按下表选择要保留的专题。裁剪时同步更新文档导航、AGENTS.md、项目概况和保留文档中的引用。技术栈未定时可以保留，按任务选读。
 4. 从两个入口分别走到项目概况和本次任务所需的规则。核对相对链接、工作目录和命令，确保在新仓库里能独立使用。
-5. 按[自动检查配置](configs/README.md)将适用的配置合并到各工程，执行正反例检查。每个有生产代码的工程行覆盖率至少 90%。
+5. 按[自动检查配置](configs/README.md)合并各端配置，将 `configs/check-project.ps1` 和 `configs/check-coverage.ps1` 一起复制到目标仓库的 `tools/`。已有等效检查时保留现有入口。在项目概况中登记实际命令和报告路径。
 
 使用整个仓库作为起点时，将这份 README 换成新项目介绍。后续改进通用规则时，按需合并到已有项目，保留各自的项目概况和业务文档。
+
+## 开发和交付怎么检查
+
+[开发与交付检查](docs/engineering/开发与交付检查.md)列出不同任务要查的实现和应复现的反例。以本仓库的前端示例为例，先预检，再在开发完成、依赖安装后执行完整检查。
+
+```powershell
+pwsh -File configs/check-project.ps1 -Project examples/warehouse/frontend -Phase Before
+pwsh -File configs/check-project.ps1 -Project examples/warehouse/frontend -Phase After
+```
+
+Java 和 Python 分别将工程目录换为 `examples/warehouse/backend` 和 `examples/warehouse/probe`。每个工程独立检查行覆盖率至少 90%。接入新项目后，将脚本路径换成 `tools/check-project.ps1`。检查按命令执行，不会修改本机 Git hooks 或自动提交。
 
 ## 哪些文件随项目提交
 
