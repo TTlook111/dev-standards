@@ -2,6 +2,8 @@
 
 个人开发规范与项目初始化模板。从 DataOcean 的工程实践中提炼通用约定，供新项目直接复用。业务规则、技术选型和运行环境由各项目自己维护。
 
+需要可运行的参考实现时，从[仓库管理示例](examples/warehouse/README.md)进入。示例包含 Java 公共返回与异常、Mapper XML、React 管理列表与表单，以及可选的 Python 只读检查。仅复用规范时无需复制示例工程。
+
 ## 带到新项目
 
 1. 把 [.gitignore](.gitignore)、[AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) 和 [docs/](docs/README.md) 复制到项目根目录。保留目标项目的 README 和 Git 历史。遇到同名文件，先比较再合并，保留原有项目约束。

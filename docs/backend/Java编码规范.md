@@ -19,6 +19,20 @@
 
 `common` 放稳定的返回、分页、异常及通用工具。`infrastructure` 放数据库、Redis、HTTP 等技术适配。跨模块调用公开 Service 和传输类型，不依赖对方 Impl、Mapper 或 PO。共用层不反向依赖业务。已有 JDK、Spring 或项目已引入的 Hutool 能处理时直接使用。
 
+## Spring Boot 资源目录
+
+按实际使用的功能组织 `src/main/resources/`。业务 SQL 与数据库初始化脚本按用途分开。已有迁移工具的项目沿用其配置路径。
+
+| 路径 | 放什么 | 验收方式 |
+| --- | --- | --- |
+| `application.yml` | 跨环境共用配置和约定的默认环境 | 核对实际激活的 profile，业务项目不能因漏配而向共享库写演示数据 |
+| `application-dev.yml` | 可共享的开发参数、开发依赖和本地初始化位置 | 在干净环境启动，核对实际连接和端口 |
+| `application-local.example.yml` | 仅含占位或安全示例值的本机覆盖模板 | 复制为本机 `application-local.yml`，按项目指定方式加载。本机文件不提交，构建时排除本机配置及其模板 |
+| `sql/schema.sql`、`sql/data.sql` | 独立的建表和样例数据脚本 | 使用 Spring SQL 初始化时指定脚本路径、编码和生效环境。不要与同一套迁移重复执行 |
+| `mapper/<模块>/XxxMapper.xml` | 专用查询、动态条件和复杂写入 | 对应 Java Mapper 的全限定名和方法名。通过真实数据库检查字段映射、条件、计数和分页 |
+
+优先沿用已满足要求的自动配置，不为目录齐全创建空 XML。打包后核对实际资源清单，再从 JAR 启动并调用一条真实的 XML 查询，检查开发环境与交付物的一致性。
+
 ## DTO、VO 与 Query 的复用检查
 
 1. 先按业务动作、字段、类型名搜索定义和 Controller、Service、Mapper、调用方、测试中的使用位置。列清谁生产、谁消费、哪些字段可见。
@@ -57,7 +71,7 @@
 
 - 沿用 Lombok 的 DTO、VO、PO、Query 默认使用 `@Data`，按用途选择构造注解。分页参数可沿用 `@Accessors(chain = true)`。不手写重复访问器，不机械改成 record。密码、散列和密钥排除出 toString，内部不可变类型按实际约束设计。
 - Spring Bean 用 `@Service`、`@Component` 或 `@Bean` 注册。必需依赖优先用 `@RequiredArgsConstructor` 配合 `private final`，不用字段 `@Autowired`，不写只有赋值的构造器。涉及校验、转换、多实现限定或值绑定，核对生成构造参数，保留必要的显式构造器。
-- 同类型 Bean 有多个实现时，检查项目 `lombok.config` 是否为 `@Qualifier` 配置了 `lombok.copyableAnnotations`。把手写构造器改成生成构造器后，检查实际构造参数，并用包含两个候选 Bean 的上下文验证注入目标。无法保留限定语义时保留显式构造器。
+- 常规单构造器注入不需要额外的 `lombok.config`。同类型 Bean 需要按限定符区分，且生成构造器必须保留字段上的 `@Qualifier` 时，再核对 `lombok.copyableAnnotations` 和实际生成的参数。用包含两个候选 Bean 的上下文验证注入目标。无法保留限定语义时保留显式构造器。
 - 需要日志才加 `@Slf4j`，使用生成的 log。避免另建 Logger、System.out 或 printStackTrace。捕获位置、异常类型和日志级别见[Spring 公共能力](Spring公共能力.md)。
 
 ## 排版与人工复查

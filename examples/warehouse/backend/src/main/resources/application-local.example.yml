@@ -1,0 +1,8 @@
+# 如需本机覆盖，复制到 backend/application-local.yml 并启用 dev,local。
+# 示例使用内存库。若修改端口，前端代理也要指向同一端口。
+server:
+  port: 18191
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:warehouse_local;DB_CLOSE_DELAY=-1

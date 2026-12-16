@@ -1,0 +1,8 @@
+-- 创建本地示例表，仓库编码通过数据库唯一约束防重。
+CREATE TABLE warehouse (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    code VARCHAR(20) NOT NULL UNIQUE,
+    name VARCHAR(60) NOT NULL,
+    enabled BOOLEAN NOT NULL,
+    version INTEGER NOT NULL DEFAULT 1
+);

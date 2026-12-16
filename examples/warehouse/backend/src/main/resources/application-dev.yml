@@ -1,0 +1,13 @@
+# 共享开发环境。示例数据随进程退出销毁，不依赖外部数据库。
+server:
+  port: 18191
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:warehouse;DB_CLOSE_DELAY=-1
+  sql:
+    init:
+      mode: embedded
+      encoding: UTF-8
+      schema-locations: classpath:sql/schema.sql
+      data-locations: classpath:sql/data.sql

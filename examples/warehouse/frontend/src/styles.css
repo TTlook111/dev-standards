@@ -1,0 +1,108 @@
+/* 桌面工作区采用浅灰背景与共同内容轴。 */
+body {
+  margin: 0;
+  background: #f5f7fa;
+}
+/* 列表和查询区随容器伸缩。 */
+main {
+  max-width: 1320px;
+  margin: auto;
+  padding: 24px;
+}
+/* 主操作与标题分列。 */
+header,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+/* 以仓储图标识别当前页面。 */
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+/* 标题图标沿用操作主色。 */
+h1 .anticon {
+  color: #2f63d5;
+}
+/* 两块内容区共享边框和圆角。 */
+.filters,
+.records {
+  margin-top: 24px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  border-radius: 8px;
+}
+/* 查询条件按名称、状态、操作的顺序自动换行。 */
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 24px;
+}
+/* 关键词可伸缩，状态保留足够的文字宽度。 */
+.filters .ant-form-item {
+  flex: 1 1 180px;
+  margin: 0;
+  min-width: 0;
+}
+/* 名称查询承担更多剩余空间。 */
+.filters .ant-form-item:first-child {
+  flex: 2 1 280px;
+}
+/* 保留整组按钮。 */
+.actions {
+  display: flex;
+  gap: 8px;
+}
+/* 操作文字与表头对齐。 */
+.records .actions button {
+  padding-inline: 0;
+  min-width: 40px;
+  justify-content: start;
+}
+/* 行首强调名称，和工具栏及页脚共享起点。 */
+.records .ant-table-cell:first-child {
+  padding-inline-start: 24px;
+  font-weight: 500;
+}
+/* 只截断单元格展示节点，保留原值供编辑和查看。 */
+.cell-text {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 连续编号也能在提示框内换行。 */
+.cell-tooltip-text {
+  overflow-wrap: anywhere;
+}
+/* 保留表头高度和末行后的可用空间。 */
+.records thead th {
+  height: 48px;
+}
+/* 分页始终在横向滚动区之外。 */
+footer {
+  padding: 12px 24px;
+  min-height: 40px;
+  color: #5b6575;
+  font-variant-numeric: tabular-nums;
+}
+/* 窄窗口减少外围留白。 */
+@media (max-width: 640px) {
+  main,
+  .filters {
+    padding: 16px;
+  }
+  .filters,
+  .records {
+    margin-top: 16px;
+  }
+}

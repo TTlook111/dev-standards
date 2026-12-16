@@ -7,7 +7,7 @@
 | 工程 | 合并位置 | 负责的检查 |
 | --- | --- | --- |
 | React + TypeScript | [ESLint](frontend/eslint.config.mjs)、[Prettier](frontend/.prettierrc.json) 放前端根目录，[脚本与依赖片段](frontend/package.fragment.json) 并入 package.json 的 scripts 和 devDependencies | Hook 依赖、共享层反向导入、未使用变量、排版、Vitest 行覆盖率 |
-| Java + Maven | [插件片段](java/plugins.xml) 内的 plugin 并入 pom.xml 的 build/plugins，使用 Spring 和 Lombok 时再选用 [lombok.config](java/lombok.config) | Spotless 排版与导入、限定符保留、Surefire 测试、JaCoCo 行覆盖率 |
+| Java + Maven | [插件片段](java/plugins.xml) 内的 plugin 并入 pom.xml 的 build/plugins。仅在生成构造器需复制限定符时选用 [lombok.config](java/lombok.config) | Spotless 排版与导入、限定符保留、Surefire 测试、JaCoCo 行覆盖率 |
 | Python | 将 [TOML 片段](python/pyproject.fragment.toml) 合并到 pyproject.toml，已有 dev 组只补缺失依赖 | Ruff 静态与格式检查、pytest 测试、coverage.py 行覆盖率 |
 | 提交验收 | 将 [check-coverage.ps1](check-coverage.ps1) 放到目标仓库 tools 目录 | 读取本轮报告，按整数行数核验 90%，拒绝缺失、空白或无效计数 |
 

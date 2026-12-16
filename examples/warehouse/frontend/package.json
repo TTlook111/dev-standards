@@ -1,0 +1,36 @@
+{
+  "name": "warehouse-ui",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "antd": "6.5.0",
+    "@ant-design/icons": "6.3.4"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "lint": "eslint src",
+    "format:check": "prettier --check src",
+    "test:coverage": "vitest run --coverage --coverage.provider=v8 --coverage.include=\"src/**/*.{ts,tsx}\" --coverage.exclude=\"**/*.{test,spec}.{ts,tsx}\" --coverage.exclude=\"**/*.d.ts\" --coverage.exclude=\"**/__tests__/**\" --coverage.thresholds.lines=90 --coverage.reporter=text --coverage.reporter=json-summary",
+    "check": "npm run lint && npm run format:check && npm run test:coverage && npm run build"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.0",
+    "eslint": "10.15.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0",
+    "vitest": "5.1.0",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "vite": "8.3.8",
+    "jsdom": "31.0.1"
+  }
+}
