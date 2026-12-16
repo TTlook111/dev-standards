@@ -4,7 +4,59 @@
 
 需要可运行的参考实现时，从[仓库管理示例](examples/warehouse/README.md)进入。示例包含 Java 公共返回与异常、Mapper XML、React 管理列表与表单，以及可选的 Python 只读检查。仅复用规范时无需复制示例工程。
 
-## 带到新项目
+## 一条命令接入项目
+
+在本仓库根目录用 Node.js 20.19.5 或 24 运行 [dev-standards.mjs](dev-standards.mjs)，无需安装 npm 依赖。把示例路径换成目标项目根目录。新目录会自动创建，已有项目可先加 `--dry-run` 预览。
+
+```powershell
+node dev-standards.mjs init ../my-project
+```
+
+从目标项目根目录也可以直接使用本机模板仓库。
+
+```powershell
+node E:/projects/dev-standards/dev-standards.mjs init . --stack frontend,java
+```
+
+默认检查目标根目录和一级子目录的 `package.json`、`pom.xml`、`pyproject.toml`，分别推断前端、Java、Python。未找到清单时保留全部技术栈。深层目录、非前端的 Node 工程或尚未建好工程时，可以显式指定 `--stack`。支持逗号组合、`all` 或只取通用工程与架构规则的 `core`。
+
+| 内容 | 初始化结果 |
+| --- | --- |
+| `AGENTS.md`、`CLAUDE.md`、`.gitignore`、`docs/` | 写入缺失文件，按技术栈裁剪文档导航。已有同名内容保持不变，按输出的“保留”清单核对入口与引用 |
+| `docs/项目概况.md` | 仅在首次缺失时生成，写入目录名和能识别的工程位置。业务背景、实际启动命令和验收环境由项目维护 |
+| `tools/` | 提供开发前和交付前检查脚本。已有同名脚本时保留原文件 |
+| `.dev-standards/configs/` | 只放所选技术栈的参考配置。按[配置说明](configs/README.md)合并到工程，保留更严格的检查。不会自动修改构建清单或安装依赖 |
+| `.dev-standards/manifest.json` | 保存选中的技术栈、模板内容版本和逐文件 SHA-256 基线。随项目提交，供其他机器继续升级 |
+
+根 README、业务代码、已有项目配置和 Git 历史由目标项目维护。命令不执行 Git 初始化、提交、推送或项目脚本，也不复制仓库管理示例。重复运行 init 不会强制重装。
+
+## 升级已有项目
+
+在 dev-standards 切换到需要采用的版本，再对目标项目执行下面的命令。升级使用当前本地模板内容，沿用首次选择的技术栈。
+
+```powershell
+node dev-standards.mjs update ../my-project --dry-run
+node dev-standards.mjs update ../my-project
+```
+
+| 比对结果 | 处理方式 |
+| --- | --- |
+| 只有模板变化 | 更新未被项目修改的规范和检查脚本，新增缺失的新专题 |
+| 只有项目变化 | 保留本地修改和主动删除。项目概况永远不参与升级 |
+| 两边都改了同一文件且结果不同 | 保留项目内容，列出冲突，其余安全变更继续同步 |
+| 模板移除文件 | 保留项目副本，由项目决定是否清理 |
+
+例如项目自定义了表格列宽，模板也更新了界面规则。先比较两份文件，将需要的改动合入目标文件。若最终内容已与模板一致，重新执行 update 即可。若需要保留项目差异，逐个指定已核对的路径。
+
+```powershell
+node dev-standards.mjs update ../my-project --accept docs/frontend/界面规范.md
+```
+
+`--accept` 只确认本次模板版本，不覆盖指定文件。下次模板再次修改它时仍会提示。退出码 0 表示处理完成，1 表示参数或文件错误，2 表示仍有冲突。预览使用相同判定但不写入。操作按文件执行，出错后请核对目标项目的 Git 差异。
+
+首次接入已手工复制过规范的项目时也用 init。工具没有当年的模板基线，会保护有差异的旧文件，需要先核对一次。不要删掉清单来强制升级。
+
+## 手动接入
 
 1. 把 [.gitignore](.gitignore)、[AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) 和 [docs/](docs/README.md) 复制到项目根目录。保留目标项目的 README 和 Git 历史。遇到同名文件，先比较再合并，保留原有项目约束。
 2. 先填 [项目概况](docs/项目概况.md)。项目刚创建时写清目标和已定范围即可。已有代码时补上真实路径、启动与验证方式。
@@ -12,7 +64,7 @@
 4. 从两个入口分别走到项目概况和本次任务所需的规则。核对相对链接、工作目录和命令，确保在新仓库里能独立使用。
 5. 按[自动检查配置](configs/README.md)合并各端配置，将 `configs/check-project.ps1` 和 `configs/check-coverage.ps1` 一起复制到目标仓库的 `tools/`。已有等效检查时保留现有入口。在项目概况中登记实际命令和报告路径。
 
-使用整个仓库作为起点时，将这份 README 换成新项目介绍。后续改进通用规则时，按需合并到已有项目，保留各自的项目概况和业务文档。
+需要后续自动升级时，仍应运行 init 记录初始基线。
 
 ## 开发和交付怎么检查
 
@@ -71,3 +123,9 @@ Java 和 Python 分别将工程目录换为 `examples/warehouse/backend` 和 `ex
 ## 维护模板
 
 通用做法写入对应规范，项目专属事实留在项目中。新增规则时写清触发条件、具体动作和验证办法。能用一条已有规则说清的内容，直接修订原文。
+
+初始化工具只读取工程、架构、前端和后端规范目录直属的 Markdown 文件。模块业务资料按[文档导航](docs/README.md)放入各自的专题子目录。修改分发范围或升级规则后，用 Node.js 24 执行[隔离回归用例](tests/dev-standards.test.mjs)并检查工具自身的行覆盖率。
+
+```powershell
+node --test --experimental-test-coverage --test-coverage-include=dev-standards.mjs --test-coverage-lines=90 tests/dev-standards.test.mjs
+```
